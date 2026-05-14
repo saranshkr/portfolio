@@ -41,6 +41,7 @@ export type DesignPillar = {
 export type CaseStudy = {
   slug: string;
   title: string;
+  cardTitle?: string;
   tagline: string;
   summary: string;
   year: number;

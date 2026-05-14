@@ -23,13 +23,13 @@ export const projects: ProjectEntry[] = [
   },
   {
     id: "efficient-diffusion",
-    title: "Efficient Diffusion: Cost-optimized diffusion inference",
+    title: "Prompt-Adaptive Diffusion Optimizer",
     year: "2026",
-    tags: ["Generative AI Research"],
+    tags: ["Inference Systems"],
     githubUrl: "https://github.com/Ay2012/adaptive-diffusion-inference",
     caseStudySlug: "efficient-diffusion",
     description:
-      "An ongoing project exploring how to reduce diffusion steps and inference cost without giving up too much quality, stability, or control."
+      "A model-agnostic inference framework that cuts SD v1.5 text-to-image latency through prompt-aware denoising allocation and latent-convergence stopping, without retraining."
   },
   {
     id: "climasense",
