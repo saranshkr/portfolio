@@ -137,9 +137,9 @@ export const journeyCurrentWork: JourneyCurrentWorkItem[] = [
   },
   {
     slug: "efficient-diffusion",
-    title: "Efficient Diffusion",
+    title: "Prompt-Adaptive Diffusion Optimizer",
     summary:
-      "An ongoing project exploring how to reduce diffusion steps without giving up too much quality, stability, or control.",
-    tags: ["Generative AI", "Optimization", "Model Systems"]
+      "An adaptive inference system that reduces SD v1.5 latency with prompt-aware step allocation and latent-convergence early stopping.",
+    tags: ["Inference Systems", "Latency Optimization", "Diffusion"]
   }
 ];

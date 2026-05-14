@@ -376,41 +376,34 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "efficient-diffusion",
-    title: "Efficient Diffusion",
-    tagline: "Cost-Aware Diffusion Inference",
+    title: "Prompt-Adaptive Diffusion Inference Optimizer",
+    cardTitle: "Prompt-Adaptive Diffusion Optimizer",
+    tagline: "Model-Agnostic Adaptive Inference",
     summary:
-      "I treated Efficient Diffusion as a controlled optimization problem: reduce diffusion inference cost as aggressively as possible without crossing the point where quality, stability, or prompt adherence visibly degrade.",
+      "I built a model-agnostic adaptive inference framework that cuts Stable Diffusion v1.5 latency without training or fine-tuning. It combines local LLM prompt complexity estimation with latent-convergence early stopping, reducing average runtime from 70.84s to 39.17s while preserving CLIP alignment.",
     year: 2026,
     githubUrl: "https://github.com/Ay2012/adaptive-diffusion-inference",
     metrics: [
-      { label: "Efficiency Target", value: "Fewer inference steps" },
-      { label: "Quality Bar", value: "Minimal visible drift" }
+      { label: "Latency Reduction", value: "70.84s -> 39.17s" },
+      { label: "CLIP Alignment", value: "0.6556 adaptive vs 0.6565 baseline" }
     ],
-    tech: ["Diffusion Models", "Inference Optimization", "Evaluation", "Experimental Design"],
+    tech: ["Python", "PyTorch", "Hugging Face Diffusers", "Ollama", "CLIP", "Streamlit"],
     featured: true,
     sections: [
       {
         title: "The Problem Worth Solving",
         kind: "prose",
         paragraphs: [
-          "Diffusion models produce high-quality images, but the inference path is expensive enough that cost and latency become product constraints long before the model runs out of research value.",
-          "The real problem is not just speed. It is finding where the system can be compressed without quietly undermining the qualities users actually care about: image fidelity, output stability, and prompt adherence."
-        ]
-      },
-      {
-        title: "Why a Simpler Version Breaks",
-        kind: "prose",
-        paragraphs: [
-          "The obvious optimization is to cut the number of sampling steps. The problem is that blindly doing that often destroys the exact properties that made the model useful in the first place.",
-          "Once steps get too low, image quality collapses, outputs become less stable, and fine-grained control starts to disappear. A benchmark that celebrates speed while ignoring those degradations is not an optimization win. It is a measurement failure."
+          "Text-to-image systems are often bounded less by model quality than by runtime. Stable Diffusion v1.5 can produce strong outputs, but long denoising schedules push latency high enough to become a product constraint.",
+          "The challenge was to remove redundant inference work without retraining, fine-tuning, or locking the solution to a single model internals hack. The system had to stay practical, inspectable, and quality-aware at runtime."
         ]
       },
       {
         title: "How I Framed the System",
         kind: "prose",
         paragraphs: [
-          "I framed this work as a controlled optimization problem, not a speed hack. That meant every efficiency claim had to stay tied to a quality claim, and every quality claim had to be tested against a known baseline.",
-          "Instead of asking how to make diffusion faster in the abstract, I asked where the sweet spot actually sits: the point where the pipeline gets materially cheaper while perceptual quality and controllability still hold up under comparison."
+          "I treated the problem as adaptive inference rather than static step pruning. Instead of assigning one denoising budget to every prompt, the framework estimates prompt complexity locally and allocates steps where the request is likely to need them.",
+          "That scheduling layer is paired with latent-convergence early stopping so the pipeline can terminate once additional denoising stops producing meaningful change. The result is a model-agnostic control loop that reduces latency without training or fine-tuning."
         ]
       },
       {
@@ -418,131 +411,76 @@ export const caseStudies: CaseStudy[] = [
         kind: "cards",
         items: [
           {
-            title: "Inference Pipeline",
+            title: "Prompt complexity estimation",
             description:
-              "Generates the baseline outputs and the compressed variants under controlled conditions so comparisons stay tied to the same prompt and model setup."
+              "A local LLM scores prompt complexity in real time so the scheduler can distinguish simple generations from prompts that need a larger denoising budget."
           },
           {
-            title: "Step-Scheduling Logic",
+            title: "Adaptive denoising allocation",
             description:
-              "Adjusts the number and pattern of denoising steps to test where cost can be removed without introducing visible instability."
+              "The runtime controller maps prompt complexity to an inference schedule instead of applying one fixed step count to every request."
           },
           {
-            title: "Evaluation Loop",
+            title: "Latent-convergence stopping",
             description:
-              "Measures the effect of each schedule choice on speed, output consistency, and qualitative degradation instead of treating runtime alone as success."
+              "A convergence check monitors latent updates during sampling and exits early once additional steps stop producing meaningful progress."
           },
           {
-            title: "Comparison Framework",
+            title: "Benchmarking harness",
             description:
-              "Puts baseline and reduced-step generations side by side so the tradeoff between efficiency and output quality is inspectable rather than assumed."
+              "The evaluation loop compares adaptive runs against a fixed SD v1.5 baseline using runtime and CLIP alignment so latency claims stay tied to output quality."
+          },
+          {
+            title: "Streamlit comparison UI",
+            description:
+              "An interactive interface exposes baseline and adaptive outputs side by side for fast inspection, prompt testing, and operator-facing demos."
           }
         ]
       },
       {
-        title: "Critical Flow",
-        kind: "steps",
-        items: [
-          {
-            title: "Baseline generation",
-            description:
-              "Start with a reference image produced under the full or accepted sampling configuration so every optimization has something honest to compare against."
-          },
-          {
-            title: "Step reduction",
-            description:
-              "Lower the step count in controlled increments or schedules instead of making one aggressive cut and calling the result representative."
-          },
-          {
-            title: "Output comparison",
-            description:
-              "Compare the reduced-step outputs against the baseline for perceptual quality, prompt adherence, and stability across prompts."
-          },
-          {
-            title: "Degradation measurement",
-            description:
-              "Identify where visual drift, instability, or controllability loss starts to outweigh the performance gains and mark that boundary as the useful operating limit."
-          }
-        ]
-      },
-      {
-        title: "The Decisions That Shaped the Build",
+        title: "Key Results",
         kind: "cards",
         items: [
           {
-            title: "Benchmark against a fixed baseline",
+            title: "44% lower latency",
             description:
-              "I wanted optimization claims to stay anchored, so every reduced-step run had to be compared against a stable reference instead of a moving target."
+              "Across the benchmark set, the adaptive pipeline reduced average generation time from 70.84 seconds to 39.17 seconds."
           },
           {
-            title: "Treat quality and speed as a joint metric",
+            title: "Alignment stayed effectively flat",
             description:
-              "A faster pipeline is only better if the output still clears the user-visible quality bar, so I never separated runtime wins from degradation analysis."
+              "CLIP alignment remained near-identical at 0.6556 for the adaptive pipeline versus 0.6565 for the fixed baseline."
           },
           {
-            title: "Prefer reproducible sweeps over anecdotes",
+            title: "No retraining path required",
             description:
-              "Single prompt wins are easy to overstate. The build is much more useful when the evaluation loop makes it hard to confuse luck with a pattern."
+              "The latency gains came from runtime control alone, which keeps the framework easy to port and cheaper to evaluate than training-heavy alternatives."
           },
           {
-            title: "Optimize for the usable boundary",
+            title: "Operator-friendly testing surface",
             description:
-              "I was not chasing the absolute minimum number of steps. I was chasing the lowest cost that still preserves the behavior people notice."
+              "The Streamlit app made it easy to compare prompts, inspect outputs, and validate whether the scheduler was pruning compute in the right places."
           }
         ]
       },
       {
-        title: "Failure Modes and Tradeoffs",
+        title: "Limits and Next Steps",
         kind: "cards",
         items: [
           {
-            title: "Quality collapse can be abrupt",
+            title: "Broaden model coverage",
             description:
-              "The degradation curve is not always gentle. Some schedules hold up for a while and then fail hard once the step budget crosses a threshold."
+              "The framework is model-agnostic by design, but the current validation is centered on Stable Diffusion v1.5. The next step is benchmarking the controller on newer diffusion backbones."
           },
           {
-            title: "Instability makes wins look larger than they are",
+            title: "Stress more prompt regimes",
             description:
-              "If the reduced pipeline becomes inconsistent across prompts or seeds, an isolated strong sample can hide a broader reliability problem."
+              "I want broader coverage across composition-heavy, style-sensitive, and edge-case prompts to measure where adaptive scheduling remains conservative enough."
           },
           {
-            title: "Fine-grained controllability can disappear first",
+            title: "Tighten stopping heuristics",
             description:
-              "Even before the image looks obviously worse, prompt adherence and subtle composition control can degrade enough to reduce the model's practical usefulness."
-          },
-          {
-            title: "Speed benchmarks can mislead",
-            description:
-              "It is easy to report runtime gains without normalizing for hardware, batch setup, or evaluation quality. That makes experimental discipline part of the engineering work."
-          }
-        ]
-      },
-      {
-        title: "What Changed",
-        kind: "prose",
-        paragraphs: [
-          "The most useful result was identifying the operating region where inference can be compressed without perceptible quality loss on the prompts I cared about most. That turns efficiency work from guesswork into something I can reason about and extend.",
-          "Just as importantly, the project made the tradeoff boundary visible. Instead of asking whether fewer steps are better in general, I can point to where the savings remain real and where the degradation starts to outweigh the gain."
-        ]
-      },
-      {
-        title: "What I'd Improve Next",
-        kind: "cards",
-        items: [
-          {
-            title: "Broader prompt coverage",
-            description:
-              "I would expand the evaluation set to include more composition types, style variation, and edge-case prompts so the sweet spot is not defined by a narrow slice of behavior."
-          },
-          {
-            title: "Hardware-normalized benchmarking",
-            description:
-              "The next step is tighter measurement across environments so runtime claims remain honest when the serving context changes."
-          },
-          {
-            title: "Adaptive schedules",
-            description:
-              "I would explore per-prompt or per-image step allocation so the system spends compute where it matters most instead of applying one static schedule everywhere."
+              "There is room to refine the latent-convergence signal so the controller exits earlier on easy prompts without clipping detail on harder generations."
           }
         ]
       }

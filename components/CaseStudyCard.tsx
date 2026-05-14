@@ -18,7 +18,7 @@ export function CaseStudyCard({ study, delay = 0 }: CaseStudyCardProps) {
           <div className="space-y-3">
             <div className="eyebrow">{study.tagline}</div>
             <div className="space-y-2">
-              <h3 className="text-2xl">{study.title}</h3>
+              <h3 className="text-2xl">{study.cardTitle ?? study.title}</h3>
               <p className="text-sm leading-7 text-muted md:text-base">
                 {study.summary}
               </p>
